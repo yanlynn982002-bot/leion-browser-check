@@ -1,0 +1,58 @@
+
+name: LEION 1xBet Website Access Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  browser-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Playwright
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Test 1xBet public website
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+
+          url = "https://1xlite-25924.pro/en/user/login"
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              page = browser.new_page()
+              try:
+                  response = page.goto(
+                      url,
+                      wait_until="domcontentloaded",
+                      timeout=45000
+                  )
+
+                  print("HTTP STATUS:", response.status if response else "No response")
+                  print("FINAL URL:", page.url)
+                  print("PAGE TITLE:", page.title())
+                  print("PAGE ACCESS: Browser loaded successfully")
+
+                  content = page.locator("body").inner_text(timeout=10000)
+                  print("PAGE CONTENT LENGTH:", len(content))
+
+                  if "captcha" in content.lower():
+                      print("WARNING: CAPTCHA detected")
+
+              except Exception as e:
+                  print("ACCESS ERROR:", str(e))
+              finally:
+                  browser.close()
+          PY
