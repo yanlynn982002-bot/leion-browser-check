@@ -23,12 +23,12 @@ jobs:
           python -m pip install playwright
           python -m playwright install --with-deps chromium
 
-      - name: Inspect 1xBet Public Website
+      - name: Test Public Website
         run: |
           python - <<'PY'
           from playwright.sync_api import sync_playwright
 
-          url = "https://1xlite-25924.pro/en"
+          url = "https://1xlite-80041.com/en"
 
           with sync_playwright() as p:
               browser = p.chromium.launch(headless=True)
@@ -41,23 +41,14 @@ jobs:
                       timeout=60000
                   )
 
-                  print("\n========== RESPONSE DETAILS ==========")
-                  print(
-                      "HTTP STATUS:",
-                      response.status if response else "NO RESPONSE"
-                  )
-                  print(
-                      "RESPONSE URL:",
-                      response.url if response else "N/A"
-                  )
+                  print("HTTP STATUS:", response.status if response else "NO RESPONSE")
                   print("FINAL URL:", page.url)
                   print("PAGE TITLE:", page.title())
 
-                  print("\n========== REDIRECT CHAIN ==========")
+                  print("\n=== REDIRECT CHAIN ===")
                   if response:
                       request = response.request
                       chain = []
-
                       while request:
                           chain.append(request.url)
                           request = request.redirected_from
@@ -65,30 +56,16 @@ jobs:
                       for i, item in enumerate(reversed(chain), 1):
                           print(f"{i}. {item}")
 
-                  print("\n========== RESPONSE HEADERS ==========")
+                  print("\n=== RESPONSE HEADERS ===")
                   if response:
-                      headers = response.all_headers()
-                      for key, value in headers.items():
+                      for key, value in response.all_headers().items():
                           print(f"{key}: {value}")
 
-                  print("\n========== RESPONSE BODY ==========")
+                  print("\n=== RESPONSE BODY ===")
                   if response:
-                      try:
-                          body = response.text()
-                          print("BODY LENGTH:", len(body))
-                          print("BODY PREVIEW:", repr(body[:2000]))
-                      except Exception as error:
-                          print("BODY ERROR:", repr(error))
-
-                  print("\n========== PAGE CONTENT ==========")
-                  try:
-                      content = page.locator("body").inner_text(
-                          timeout=10000
-                      )
-                      print("CONTENT LENGTH:", len(content))
-                      print("CONTENT PREVIEW:", repr(content[:1000]))
-                  except Exception as error:
-                      print("CONTENT ERROR:", repr(error))
+                      body = response.text()
+                      print("BODY LENGTH:", len(body))
+                      print("BODY PREVIEW:", repr(body[:2000]))
 
               except Exception as error:
                   print("ACCESS ERROR:", repr(error))
